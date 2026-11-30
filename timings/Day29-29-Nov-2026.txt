@@ -1,0 +1,5 @@
+2 hours -- done morning class, learnt about GCP fundamentals
+1 hour -- done coding practice
+2 hours -- done project specific tasks
+30 min -- evening class
+1 hour -- done revision of S3, IAM roles, VPC, GCP etc.
