@@ -1,0 +1,65 @@
+Day 28 -- Advanced Networking with VPCs and Peering
+
+--> Ansible - Set up VPC peering b/w AWS accounts
+
+# VPC Peering establishes private network connectivity between two VPCs, including VPCs belonging to different AWS accounts.
+
+```yaml
+- name: Setup VPC peering b/w AWS accounts 
+  hosts: localhost
+  become: yes
+  tasks:
+	- name: Create VPC peering connection
+	  ansible.builtin.command >
+				 aws ec2 create-vpc-peering-connection 
+				 --vpc-id vpc-12345678
+				 --peer-vpc-id vpc-87654321 
+				 --peer-owner-id 123456789012
+				 --region eu-north-1
+     
+--> Terraform -- VPC peering and route tables
+
+resource "aws_vpc_peering_connection" "demo_peering" {
+	
+	vpc_id			= aws_vpc.demo_vpc.id
+	peer_vpc_id		= aws_vpc.peer_vpc.id
+	auto_accept		= true
+}
+
+resource "aws_route" "demo_route" {
+	route_table_id					=	aws_route_table.demo_rt.id
+	destination_cidr_block			=	"10.0.0.0/16"        ##CIDR is an IP range assinged to the VPC
+	vpc_peering_connection_id		= aws_vpc_peering_connection.demo_peering.id
+}
+
+--> K8s -- Multi-cluster VPC peering and n/w policy
+
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+	name: demo-vpc-policy
+spec:
+	podSelector:
+		matchLabels:
+			app: demo-app
+			
+	policyTypes:
+		- Ingress    		#Controls incoming traffic.
+		
+	ingress:
+		- from:
+			- podSelector:           #Selects the Pods protected by the policy.
+				matchLabels:		 #Matches Pods using their labels
+					app: demo-db
+
+--> Docker
+
+#Docker Save, Load and backup
+docker save -o demo-nginx.tar demo-nginx
+docker load -i demo-nginx.tar
+
+#Bash
+docker run --rm \
+	-v demo-volume:/data \
+	-v "$(pwd)":/backup \
+	ubuntu tar czf /backup/demo-backup.tar.gz -C /data .
